@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  color-scheme: dark;
+  --brand-accent: #818cf8;
+  accent-color: var(--brand-accent);
+  scrollbar-color: #64748b #0b1120;
+}
+
+::selection {
+  background-color: rgba(99, 102, 241, 0.42);
+  color: #f8fafc;
+}
+
+.app-night-bg {
+  background-color: #060b16;
+  background-image:
+    radial-gradient(ellipse 68% 45% at 12% -5%, rgba(79, 70, 229, 0.2), transparent 65%),
+    radial-gradient(ellipse 55% 42% at 92% 4%, rgba(16, 185, 129, 0.13), transparent 62%),
+    radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px;
+  background-attachment: fixed;
+}
+
+.glass-surface {
+  background-color: rgba(15, 23, 42, 0.76);
+  backdrop-filter: blur(14px);
+}
+
+@media (forced-colors: active) {
+  .glass-surface {
+    border: 1px solid CanvasText;
+  }
+}
+
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    min-height: 48px;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  :is(input, select, textarea, button, a):focus-visible {
+    outline: 3px solid #818cf8;
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      min-height: 52px;
+    }
+  }
+}
+
+/* Single-row accessible workspace tabs with scroll edge fades */
+.workspace-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 2.5rem;
+  --fade-size: 2.5rem;
+}
+
+@supports (animation-timeline: scroll()) {
+  .workspace-tabs {
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.workspace-tab-btn {
+  flex: none;
+  position: relative;
+  scroll-snap-align: start;
+}
+
+.workspace-tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.25rem 0;
+  border-block-end: 3px solid #818cf8;
+}
+
+/* Container-responsive table with sticky row & column headers */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 75vh);
+  container-type: inline-size;
+}
+
+.responsive-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.responsive-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #0b1222;
+}
+
+.responsive-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: #0b1222;
+}
+
+@container (width < 600px) {
+  .responsive-table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tr {
+    margin-block-end: 1rem;
+    border: 1px solid rgba(71, 85, 105, 0.7);
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    background-color: rgba(15, 23, 42, 0.6);
+  }
+
+  .responsive-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background-color: #0f172a;
+    border-radius: 0.5rem;
+  }
+
+  .responsive-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: #94a3b8;
+  }
+}
+
+/* Fallback for older browsers without accent-color support */
+@supports not (accent-color: auto) {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(
+      to right,
+      var(--brand-accent, #818cf8) var(--progress, 50%),
+      #334155 var(--progress, 50%)
+    );
+    border-radius: 4px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: var(--brand-accent, #818cf8);
+    margin-top: -5px;
+    cursor: pointer;
+  }
+
+  progress {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    background: #1e293b;
+    height: 8px;
+    border-radius: 4px;
+  }
+
+  progress::-webkit-progress-bar {
+    background-color: #1e293b;
+    border-radius: 4px;
+  }
+
+  progress::-webkit-progress-value {
+    background-color: var(--brand-accent, #818cf8);
+    border-radius: 4px;
+  }
+
+  progress::-moz-progress-bar {
+    background-color: var(--brand-accent, #818cf8);
+    border-radius: 4px;
+  }
+}
+
+/* Hides content visually while keeping it in the accessibility tree */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Deferred form validation styling after user interaction (:user-invalid) */
+.error-msg {
+  display: none;
+  color: #fca5a5;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+:is(input, select, textarea):not([type="range"]):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #f87171;
+  background-color: rgba(127, 29, 29, 0.34);
+}
+
+:is(input, select, textarea):not([type="range"]):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+  display: block;
+}
+
+:is(input, select, textarea):not([type="range"]):is(:user-valid, .user-valid-fallback) {
+  border-color: #34d399;
+}
+
+.field:has(:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback)) .rules-list {
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+/* Native <dialog> scroll containment without locking html/body overflow */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: min(92vw, 60rem);
+  max-height: 90dvh;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transition:
+      opacity 0.2s ease-out,
+      transform 0.2s ease-out,
+      display 0.2s,
+      overlay 0.2s;
+    transition-behavior: allow-discrete;
+  }
+
+  .card-lift {
+    transition: transform 0.18s ease-out, border-color 0.18s ease-out;
+  }
+
+  .card-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+dialog::backdrop {
+  background-color: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
